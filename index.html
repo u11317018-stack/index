@@ -1,261 +1,506 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <title>聲音互動作品入口</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互動聲音實驗入口</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
-      color: #e5e7eb;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
       min-height: 100vh;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #202744 0, #050509 55%, #000 100%);
+      color: #f5f5f5;
     }
-    .container {
+
+    .wrapper {
       width: 100%;
-      max-width: 1100px;
-      padding: 24px 16px 32px;
+      max-width: 1080px;
+      padding: 32px 20px 40px;
     }
-    .card {
-      background: rgba(15, 23, 42, 0.95);
-      border-radius: 18px;
-      padding: 24px 24px 28px;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(18px);
+
+    .title {
+      text-align: center;
+      margin-bottom: 28px;
     }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 26px;
+
+    .title h1 {
+      font-size: clamp(2rem, 4vw, 2.6rem);
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .subtitle {
-      margin: 0 0 20px;
-      font-size: 14px;
-      color: #9ca3af;
+
+    .title h1 span {
+      background: linear-gradient(135deg, #5ef2ff, #ff6dfd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
-    .section-title {
-      font-size: 13px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #6b7280;
-      margin: 22px 0 10px;
+
+    .title p {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #c3c7e6;
     }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
     }
-    a.entry {
-      display: block;
-      padding: 14px 14px 16px;
-      border-radius: 14px;
-      text-decoration: none;
-      background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.18), rgba(15, 23, 42, 0.96));
-      border: 1px solid rgba(75, 85, 99, 0.9);
-      color: #e5e7eb;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+
+    .group-label {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      margin-bottom: -4px;
+      font-size: 0.85rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7c82aa;
+    }
+
+    .card {
       position: relative;
+      padding: 16px 16px 18px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, #3c4a7d40, #101328e0);
+      border: 1px solid #313657;
+      box-shadow: 0 14px 35px #000000b8;
+      cursor: pointer;
       overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease,
+        border-color 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+      color: inherit;
     }
-    a.entry::before {
+
+    .card::before {
       content: "";
       position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top right, rgba(251, 191, 36, 0.14), transparent 55%);
+      inset: -40%;
+      background: radial-gradient(circle at 0 0, #5ef2ff33, transparent 60%);
       opacity: 0;
-      transition: opacity 0.18s ease;
+      transform: translate3d(-30%, -30%, 0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
     }
-    a.entry:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
-      border-color: rgba(129, 140, 248, 0.95);
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px #000000f0;
+      border-color: #6ff3ff;
+      background: radial-gradient(circle at top left, #3c4a7dcc, #070918f0);
     }
-    a.entry:hover::before {
+
+    .card:hover::before {
       opacity: 1;
+      transform: translate3d(-10%, -10%, 0);
     }
-    .entry-inner {
-      position: relative;
-      z-index: 1;
+
+    .card-header {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .entry-title {
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .entry-sub {
-      font-size: 12px;
-      color: #9ca3af;
-    }
-    .entry-tag {
-      margin-top: 6px;
-      display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 11px;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 0.7rem;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(17, 24, 39, 0.96);
-      border: 1px solid rgba(55, 65, 81, 0.9);
-      color: #c4b5fd;
+      background: linear-gradient(135deg, #5ef2ff55, #ff6dfd55);
+      color: #f7fbff;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
-    .footer-hint {
+
+    .index {
+      font-size: 0.9rem;
+      color: #949ad1;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.82rem;
+      color: #b3b8e4;
+      line-height: 1.5;
+    }
+
+    .card-footer {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #9399d0;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #6ff3ff;
+      box-shadow: 0 0 10px #6ff3ff;
+      margin-right: 6px;
+    }
+
+    .wave {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .wave span {
+      width: 2px;
+      height: 6px;
+      border-radius: 999px;
+      background: #ff94ff;
+    }
+
+    .wave span:nth-child(2) {
+      height: 10px;
+    }
+
+    .wave span:nth-child(3) {
+      height: 14px;
+    }
+
+    .wave span:nth-child(4) {
+      height: 10px;
+    }
+
+    .wave span:nth-child(5) {
+      height: 6px;
+    }
+
+    .hint {
+      text-align: center;
       margin-top: 18px;
-      font-size: 11px;
-      color: #6b7280;
+      font-size: 0.8rem;
+      color: #8f96cf;
     }
-    @media (max-width: 640px) {
-      .card {
-        padding: 18px 16px 22px;
+
+    .hint strong {
+      color: #d7ddff;
+    }
+
+    @media (max-width: 600px) {
+      .wrapper {
+        padding-top: 26px;
       }
-      h1 {
-        font-size: 22px;
+
+      .title h1 {
+        font-size: 1.8rem;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>Sound Interactive</h1>
-      <p class="subtitle">點一個作品，開啟對應的互動音樂視覺頁面（會在新分頁開啟）。</p>
-      <!-- 1 系列 -->
-      <div class="section-title">Hello Volume & 練習一 ~ 三</div>
-      <div class="grid">
-        <a class="entry" href="sound1-1.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">Hello Volume - 聲音視覺化起點</div>
-            <div class="entry-sub">顯示即時音量數值</div>
-            <div class="entry-tag">系列 1-1</div>
-          </div>
-        </a>
-        <a class="entry" href="sound1-2.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">練習一：基礎長條音量表</div>
-            <div class="entry-sub">亮綠色音量長條圖</div>
-            <div class="entry-tag">系列 1-2</div>
-          </div>
-        </a>
-        <a class="entry" href="sound1-3.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">練習二：紅黃綠警示燈音量表</div>
-            <div class="entry-sub">音量對應紅黃綠三段</div>
-            <div class="entry-tag">系列 1-3</div>
-          </div>
-        </a>
-        <a class="entry" href="sound1-4.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">練習三：測謊機歷史軌跡圖</div>
-            <div class="entry-sub">音量歷史折線圖</div>
-            <div class="entry-tag">系列 1-4</div>
-          </div>
-        </a>
-      </div>
-      <!-- 2 系列 -->
-      <div class="section-title">實戰一 ~ 四：能量方塊與相機震動</div>
-      <div class="grid">
-        <a class="entry" href="sound2-1.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">實戰一：會呼吸的發光球體</div>
-            <div class="entry-sub">球體隨音量呼吸放大縮小</div>
-            <div class="entry-tag">系列 2-1</div>
-          </div>
-        </a>
-        <a class="entry" href="sound2-2.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">實戰二：全場閃爍與能量方塊</div>
-            <div class="entry-sub">背景閃爍＋旋轉能量方塊</div>
-            <div class="entry-tag">系列 2-2</div>
-          </div>
-        </a>
-      </div>
-      <!-- 3 系列 -->
-      <div class="section-title">實戰三 ~ 六：平滑、節奏與頻譜</div>
-      <div class="grid">
-        <a class="entry" href="sound3-1.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">實戰三：平滑化的能量方塊</div>
-            <div class="entry-sub">lerp 平滑處理後的方塊動畫</div>
-            <div class="entry-tag">系列 3-1</div>
-          </div>
-        </a>
-        <a class="entry" href="sound3-2.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">實戰四：重低音相機震動</div>
-            <div class="entry-sub">低音觸發鏡頭震動</div>
-            <div class="entry-tag">系列 3-2</div>
-          </div>
-        </a>
-        <a class="entry" href="sound3-3.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">挑戰一：深海裡的史萊姆</div>
-            <div class="entry-sub">慢速反應的螢光史萊姆</div>
-            <div class="entry-tag">系列 3-3</div>
-          </div>
-        </a>
-        <a class="entry" href="sound3-4.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">挑戰二：瘋狂的霓虹派對</div>
-            <div class="entry-sub">重拍觸發霓虹幾何</div>
-            <div class="entry-tag">系列 3-4</div>
-          </div>
-        </a>
-        <a class="entry" href="sound3-5.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">挑戰三：賽博龐克故障藝術</div>
-            <div class="entry-sub">SYSTEM ERROR 故障視覺</div>
-            <div class="entry-tag">系列 3-5</div>
-          </div>
-        </a>
-      </div>
-      <!-- 4 系列 -->
-      <div class="section-title">實戰五 ~ 六：FFT 頻譜</div>
-      <div class="grid">
-        <a class="entry" href="sound4-1.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">實戰五：樂團分工 (FFT)</div>
-            <div class="entry-sub">低中高音分開顯示</div>
-            <div class="entry-tag">系列 4-1</div>
-          </div>
-        </a>
-        <a class="entry" href="sound4-2.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">實戰六：經典 64 段頻譜圖</div>
-            <div class="entry-sub">彩虹 64 段聲音柱狀圖</div>
-            <div class="entry-tag">系列 4-2</div>
-          </div>
-        </a>
-      </div>
-      <!-- 5 系列 -->
-      <div class="section-title">Boss A & B</div>
-      <div class="grid">
-        <a class="entry" href="sound5-1.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">Boss A：環形聲波雷達</div>
-            <div class="entry-sub">雙翼環狀聲波＋低音核心</div>
-            <div class="entry-tag">系列 5-1</div>
-          </div>
-        </a>
-        <a class="entry" href="sound5-2.html" target="_blank">
-          <div class="entry-inner">
-            <div class="entry-title">Boss B：聲控粒子宇宙</div>
-            <div class="entry-sub">低音觸發粒子爆發宇宙</div>
-            <div class="entry-tag">系列 5-2</div>
-          </div>
-        </a>
-      </div>
-      <div class="footer-hint">
-        建議用 Chrome / Edge 開啟，並允許網站播放聲音。每個作品的音樂檔名都叫 `music.mp3`，請放在各自的同一資料夾裡。
-      </div>
-    </div>
+  <div class="wrapper">
+    <header class="title">
+      <h1><span>Sound Interactive</span></h1>
+      <p>選擇一個關卡，進入不同風格的互動聲音與視覺實驗。</p>
+    </header>
+
+    <main class="grid">
+      <div class="group-label">系列一：音量與數字</div>
+
+      <a class="card" href="sound1-1.html">
+        <div class="card-header">
+          <span class="chip">Volume</span>
+          <span class="index">1-1</span>
+        </div>
+        <h2>Hello Volume</h2>
+        <p>簡單的音量偵測，將聲音轉換成螢幕中央跳動的數字。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            以數字顯示音量
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound1-2.html">
+        <div class="card-header">
+          <span class="chip">Volume</span>
+          <span class="index">1-2</span>
+        </div>
+        <h2>延伸實驗 1-2</h2>
+        <p>在原本的音量顯示基礎上，加入更多互動或視覺變化。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            音量 vs 視覺
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound1-3.html">
+        <div class="card-header">
+          <span class="chip">Volume</span>
+          <span class="index">1-3</span>
+        </div>
+        <h2>延伸實驗 1-3</h2>
+        <p>嘗試不同的數字呈現與排版，感受聲音的律動。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            數字排版變化
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound1-4.html">
+        <div class="card-header">
+          <span class="chip">Volume</span>
+          <span class="index">1-4</span>
+        </div>
+        <h2>延伸實驗 1-4</h2>
+        <p>讓音量數值結合更豐富的色彩與動畫效果。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            視覺化加強版
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <div class="group-label">系列二：聲音與圖形</div>
+
+      <a class="card" href="sound2-1.html">
+        <div class="card-header">
+          <span class="chip">Shape</span>
+          <span class="index">2-1</span>
+        </div>
+        <h2>實驗 2-1</h2>
+        <p>用簡單的幾何圖形，讓畫面隨著音樂變化。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            幾何聲音互動
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound2-2.html">
+        <div class="card-header">
+          <span class="chip">Shape</span>
+          <span class="index">2-2</span>
+        </div>
+        <h2>實驗 2-2</h2>
+        <p>進一步延伸圖形與聲音的對應關係。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            形狀反應音樂
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <div class="group-label">系列三：多重視覺</div>
+
+      <a class="card" href="sound3-1.html">
+        <div class="card-header">
+          <span class="chip">Visual</span>
+          <span class="index">3-1</span>
+        </div>
+        <h2>實驗 3-1</h2>
+        <p>更多顏色、線條與動態組合，讓聲音在畫面上活起來。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            豐富視覺反應
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-2.html">
+        <div class="card-header">
+          <span class="chip">Visual</span>
+          <span class="index">3-2</span>
+        </div>
+        <h2>實驗 3-2</h2>
+        <p>嘗試以不同區塊、分層的方式呈現音樂變化。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            分區視覺設計
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-3.html">
+        <div class="card-header">
+          <span class="chip">Visual</span>
+          <span class="index">3-3</span>
+        </div>
+        <h2>實驗 3-3</h2>
+        <p>讓畫面中出現更多元素，同步回應聲音能量。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            高密度畫面
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-4.html">
+        <div class="card-header">
+          <span class="chip">Visual</span>
+          <span class="index">3-4</span>
+        </div>
+        <h2>實驗 3-4</h2>
+        <p>再進一步強化節奏感與層次變化。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            節奏感加強
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-5.html">
+        <div class="card-header">
+          <span class="chip">Visual</span>
+          <span class="index">3-5</span>
+        </div>
+        <h2>實驗 3-5</h2>
+        <p>系列三的最終變化版本，將前面元素整合在一起。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            視覺整合版
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <div class="group-label">系列四：進階互動</div>
+
+      <a class="card" href="sound4-1.html">
+        <div class="card-header">
+          <span class="chip">Interactive</span>
+          <span class="index">4-1</span>
+        </div>
+        <h2>實驗 4-1</h2>
+        <p>結合滑鼠或鍵盤操作，讓你主動「演奏」畫面。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            主動式互動
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound4-2.html">
+        <div class="card-header">
+          <span class="chip">Interactive</span>
+          <span class="index">4-2</span>
+        </div>
+        <h2>實驗 4-2</h2>
+        <p>更自由的互動方式，讓聲音與畫面建立連結。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            自由操控
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <div class="group-label">系列五：最終章</div>
+
+      <a class="card" href="sound5-1.html">
+        <div class="card-header">
+          <span class="chip">Final</span>
+          <span class="index">5-1</span>
+        </div>
+        <h2>實驗 5-1</h2>
+        <p>綜合前面所有技巧，打造完整的聲音視覺體驗。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            綜合作品
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+
+      <a class="card" href="sound5-2.html">
+        <div class="card-header">
+          <span class="chip">Final</span>
+          <span class="index">5-2</span>
+        </div>
+        <h2>實驗 5-2</h2>
+        <p>系列最終版本，作為整個計畫的收尾與總結。</p>
+        <div class="card-footer">
+          <span style="display:inline-flex;align-items:center;">
+            <span class="dot"></span>
+            最終視覺章
+          </span>
+          <span class="wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+      </a>
+    </main>
+
+    <p class="hint">
+      建議使用耳機，並將音量調整至舒適範圍。<br />
+      點擊任一卡片即可進入對應實驗頁面。
+    </p>
   </div>
 </body>
 </html>
